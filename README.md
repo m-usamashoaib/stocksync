@@ -2,7 +2,7 @@
 
 When a product sells on one marketplace, StockSync updates its stock everywhere else within a second, so you never sell something you no longer have. It's built to stay correct under the messy conditions real integrations face: simultaneous sales, duplicate webhooks, rate limits, flaky APIs and missed events.
 
-**🔗 Live demo:** _coming soon_ · **👤 Author:** [Muhammad Usama Shoaib](https://m-usamashoaib.github.io)
+**🔗 Live demo:** [stocksync-1i1y.onrender.com](https://stocksync-1i1y.onrender.com) (free hosting: the first visit after a quiet spell takes about a minute to wake up) · **👤 Author:** [Muhammad Usama Shoaib](https://m-usamashoaib.github.io)
 
 ![CI](https://github.com/m-usamashoaib/stocksync/actions/workflows/ci.yml/badge.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6) ![BullMQ](https://img.shields.io/badge/queue-BullMQ-d92b2b) ![License](https://img.shields.io/badge/license-MIT-blue)
 
