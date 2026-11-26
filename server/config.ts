@@ -23,7 +23,8 @@ const schema = z.object({
   ADMIN_TOKEN: optional, // when set, write endpoints require "Authorization: Bearer <token>"
   RECONCILE_EVERY_SECONDS: z.coerce.number().min(10).default(120),
 
-  SHOPIFY_STORE_DOMAIN: optional, // your-store.myshopify.com
+  // your-store.myshopify.com (a pasted "https://…/" URL is accepted too)
+  SHOPIFY_STORE_DOMAIN: optional.transform((v) => v?.replace(/^https?:\/\//, "").replace(/\/.*$/, "")),
   SHOPIFY_CLIENT_ID: optional,
   SHOPIFY_CLIENT_SECRET: optional,
 

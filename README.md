@@ -91,6 +91,8 @@ Shopify custom apps are created in the **Dev Dashboard** (since 2026 there's no 
 4. Give your products **SKUs** with **inventory tracking** on. Only those are synced.
 5. In production, set `PUBLIC_URL`. StockSync registers the `INVENTORY_LEVELS_UPDATE` webhook at `<PUBLIC_URL>/webhooks/shopify` on startup.
 
+Run `npm run check` to test the Shopify and Redis connections (read-only). It lists the variants that will sync.
+
 ## Connect Etsy (optional)
 
 Set `ETSY_API_KEY`, `ETSY_SHARED_SECRET`, `ETSY_REFRESH_TOKEN` and `ETSY_SHOP_ID` from an approved [Etsy developer app](https://www.etsy.com/developers). Etsy rotates refresh tokens, so the latest one is saved to the database. Etsy has no webhooks for inventory, so its changes are picked up by the reconcile poll. _The Etsy adapter hasn't been run against a live shop yet._
