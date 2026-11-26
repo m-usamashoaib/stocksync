@@ -4,6 +4,7 @@ services:
     name: stocksync
     runtime: node
     plan: free
+    region: frankfurt # same region as the Redis (Upstash eu-central-1): BullMQ makes many small calls
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
