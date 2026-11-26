@@ -147,6 +147,7 @@ export class SyncEngine {
     const products = await Product.find().lean<ProductDoc[]>();
     let checked = 0;
     let drift = 0;
+    let repushed = 0;
     for (const id of Object.keys(this.channels) as ChannelId[]) {
       const listings = products.flatMap((p) => p.listings.filter((l) => l.channel === id).map((l) => ({ sku: p.sku, ref: l.ref })));
       if (!listings.length) continue;
@@ -160,14 +161,17 @@ export class SyncEngine {
           drift++;
           await this.applyChange({ channel: id, sku: p.sku, qty, source: "poll" });
         } else if (qty !== Math.max(0, p.stock)) {
+          // The channel never got the latest stock (e.g. a push that ran out of retries).
+          repushed++;
           await this.queue.add("push", { channel: id, sku: p.sku }, { jobId: `push-${id}-${p.sku}` });
         }
       }
     }
+    const fixes = [drift && `fixed ${drift} drifted`, repushed && `re-pushing ${repushed} out of date`].filter(Boolean).join(" · ");
     await logActivity({
-      level: drift ? "warning" : "info",
+      level: drift || repushed ? "warning" : "info",
       kind: "reconcile",
-      message: `Reconciled ${checked} listings${drift ? ` · fixed ${drift} drifted` : " · all in sync"}`,
+      message: `Reconciled ${checked} listings · ${fixes || "all in sync"}`,
     });
   }
 

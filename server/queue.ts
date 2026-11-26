@@ -50,6 +50,12 @@ class BullQueue implements JobQueue {
   }
 
   async add<K extends JobName>(name: K, data: JobMap[K], opts: { jobId?: string; delayMs?: number } = {}) {
+    if (opts.jobId) {
+      // BullMQ ignores add() while ANY job with this id exists, including a failed one kept
+      // for inspection. Dedupe should only apply to waiting/active jobs, so clear finished ones.
+      const existing = await this.queue.getJob(opts.jobId);
+      if (existing && ((await existing.isFailed()) || (await existing.isCompleted()))) await existing.remove();
+    }
     await this.queue.add(name, data, {
       jobId: opts.jobId,
       delay: opts.delayMs,

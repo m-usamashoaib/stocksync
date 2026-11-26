@@ -105,6 +105,30 @@ describe("SyncEngine", () => {
     expect(await state()).toMatchObject({ stock: 21, shopify: 21, etsy: 21 });
   });
 
+  it("recovers through reconcile after a push runs out of retries", async () => {
+    // Shopify's API is down for longer than all retry attempts.
+    const realSet = shopify.setQuantity.bind(shopify);
+    let down = true;
+    shopify.setQuantity = async (...args) => {
+      if (down) throw new Error("Shopify API: 503 Service Unavailable");
+      return realSet(...args);
+    };
+    await sell(etsy);
+    await queue.drain();
+    let s = await state();
+    expect(s).toMatchObject({ stock: 23, shopify: 24, etsy: 23 });
+    expect(s.listings.find((l) => l.channel === "shopify")?.status).toBe("error");
+
+    // The API recovers; the next reconcile notices Shopify is out of date and re-pushes.
+    down = false;
+    await queue.add("reconcile", {});
+    await queue.drain();
+    s = await state();
+    expect(s).toMatchObject({ stock: 23, shopify: 23, etsy: 23 });
+    expect(s.listings.every((l) => l.status === "synced")).toBe(true);
+    expect(await Activity.exists({ kind: "reconcile", message: /re-pushing 1/ })).toBeTruthy();
+  });
+
   it("never lists negative stock when both channels sell the last unit", async () => {
     const sku = "PLNT-MACR-01"; // 5 units
     await Promise.all([sell(etsy, 5, sku), sell(shopify, 2, sku)]);
