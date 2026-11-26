@@ -51,11 +51,12 @@ export class SyncEngine {
       // committed after our read, so `product.stock` can be stale.
       const after = updated.stock;
       const before = after - delta;
-      const verb = delta < 0 ? `Sold ${-delta}` : `Restocked +${delta}`;
+      // Only simulated sales are known to be sales; a webhook or poll could also be a manual edit.
+      const verb = source === "sale" ? `Sold ${-delta}` : delta < 0 ? `Stock −${-delta}` : `Stock +${delta}`;
       const how = source === "sale" ? "" : source === "poll" ? " (found by reconcile)" : source === "conflict" ? " (concurrent change)" : " (webhook)";
       await logActivity({
         level: "info",
-        kind: delta < 0 ? "sale" : "webhook",
+        kind: source === "sale" ? "sale" : "webhook",
         message: `${verb} on ${this.name(channel)}${how} · ${product.title} · stock ${before} → ${after}`,
         sku,
         channel,
